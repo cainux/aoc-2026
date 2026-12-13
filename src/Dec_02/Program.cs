@@ -80,13 +80,58 @@ void Part2()
         "vrvbvg",
         "groovyyoyo",
         "roygbvroygbvroygbv",
+        "oroyoooyooroooryoyyrryryyoyoyovvrroooggogyygvooyyvgogoyvrogogooryvygyvoovogoygorogoggoovyyvgryryvovroooyvyoorvgyogryyyoyyvvogvgyoyyoogvgroyoyogyroogovyoogooyrvoggyrgyrgygyyrgogovggyovoooovrgvooogovoooyyvyovvyoroyygvrororrvoovovyryovoooyygoyvgggyyrvyoyvyoogovyyryrvgyyoovovoroooyovoyrovryyvoogooyggyvgryyvoyrgoyogvoovvgygryvyoyvoyoogygvryoogyoryyygoygvyvvoyyoyooryyovorvorooyoyoyooorvooogooryygygoooyvogovyovyooygrroyorvryvooyroyvgoyovyvygorrrvvgooygyyyyvvoogovyyyoyyrvvyyvyoyroorgyoyovyoovyvvogyyyyoyogvovrvgyryvooyvyyovgoroyvyooovoyvyyorvrroyryvyyoooovogyvvvoggyorovooyyovyrgyvyvyyvyyyoovoovrgooooovorvyyyooorroogggyyygoyoygyyvgyygyrovygyvorroovvooooooyyvyvoygryrogvoyvvoovgoyoyovvorooyovoyoyovyvyovrogogrooyvvgyvoyyyrgyrovrovgooyorygvoyooyoovygyroryvyovrooyvooyyrvrorvogyyoorgyvvyyyoryyrrygvrvovyvvroyoggvyrrovggggyyoogooggovyooyoroyyrvroyoovoyorogvyvyoryyroooogogyogyovogryygovroyvgoorryyvgygyoygoog",
     };
 
+    foreach (var test in tests)
+    {
+        Furthest(test);
+    }
 }
 
-string Rearrange(string program)
+void Furthest(string program)
 {
-    
+    var current = lookup['r'];
+    var distance = 0;
+    var instructions = program.Select(x => x).ToList();
+    var rearranged = new System.Text.StringBuilder();
+
+    while (instructions.Count > 0)
+    {
+        // There's always 6 items
+        for (var r = 6; r >= 1; r--)
+        {
+            // Going from distances of 6 to 1, find the item in the dictionary
+            var next = current.Single(x => x.Value == r); // if this does not return anything then the data is bad
+
+            var found = false;
+            var foundIndex = 0;
+
+            // Look in the program for this Key
+            for (var i = 0; i < instructions.Count; i++)
+            {
+                if (instructions[i] == next.Key)
+                {
+                    found = true;
+                    foundIndex = i;
+                    break;
+                }
+            }
+
+            // Update our location, distance, 'path', and prune the item from the program
+            if (found)
+            {
+                current = lookup[next.Key];
+                distance += r;
+                rearranged.Append($"{instructions[foundIndex]}");
+                instructions.RemoveAt(foundIndex);
+                break;
+            }
+        }
+    }
+
+    Console.WriteLine($"{program} => {rearranged.ToString()}");
+    Console.WriteLine($"\t{distance}");
 }
 
 int Measure(string program)
